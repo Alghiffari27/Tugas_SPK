@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+
+<html lang="id">
+   
+  <head>
+       
+    <meta charset="UTF-8" />
+
+       
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+       
+    <title>Sistem Pendukung Keputusan Pemilihan CEO</title>
+
+       
+    <script src="https://unpkg.com/feather-icons"></script>
+
+       
+    <script src="https://cdn.tailwindcss.com"></script>
+
+       
+    <style>
+
+            body {
+
+              font-family: "Inter", sans-serif;
+
+              transition: background-color 0.3s ease, color 0.3s ease;
+
+            }
+
+            .scroll-container {
+
+              max-height: 400px;
+
+              overflow-y: auto;
+
+            }
+
+            /* Custom scrollbar for better aesthetics */
+
+            .scroll-container::-webkit-scrollbar {
+
+              width: 8px;
+
+            }
+
+            .scroll-container::-webkit-scrollbar-track {
+
+              background: #f1f5f9;
+
+              border-radius: 10px;
+
+            }
+
+            .scroll-container::-webkit-scrollbar-thumb {
+
+              background: #9ca3af;
+
+              border-radius: 10px;
+
+            }
+
+            .scroll-container::-webkit-scrollbar-thumb:hover {
+
+              background: #6b7280;
+
+            }
+
+            .modal {
+
+              transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+
+            }
+
+            .modal.hidden {
+
+              opacity: 0;
+
+              visibility: hidden;
+
+            }
+
+         
+    </style>
+
+     
+  </head>
+
+   
+  <body class="bg-gray-100 p-8">
+       
+    <div
+      class="mx-auto max-w-6xl space-y-8 rounded-2xl bg-white p-8 shadow-2xl"
+    >
+           
+      <header
+        class="relative flex flex-col items-center justify-center text-center"
+      >
+               
+        <div
+          class="flex items-center space-x-2 text-4xl font-extrabold text-blue-800"
+        >
+                   
+          <h1>Sistem Pendukung Keputusan</h1>
+
+                 
+        </div>
+
+               
+        <p class="mt-2 text-xl font-medium text-gray-600">
+                    Pemilihan Kandidat Ketua OSIS Sekolah        
+        </p>
+
+             
+      </header>
+
+           
+      <div class="rounded-2xl bg-gray-50 p-6 shadow-lg">
+               
+        <div
+          class="flex items-center space-x-3 text-2xl font-bold text-gray-800"
+        >
+                   
+          <i data-feather="file-text" class="h-8 w-8 text-blue-600"></i>
+
+                   
+          <h2>Kriteria & Bobot</h2>
+
+                 
+        </div>
+
+               
+        <p class="mt-2 text-gray-600">
+                    Menentukan kriteria dan bobot (persentase) untuk penilaian
+          setiap           kriteria.        
+        </p>
+
+               
+        <div id="criteria-list" class="mt-4 space-y-4"></div>
+
+               
+        <div class="mt-6 flex flex-col items-center justify-end md:flex-row">
+                   
+          <p
+            class="mb-4 text-center text-lg font-semibold text-gray-600 md:mb-0 md:mr-6"
+          >
+                        Total Bobot: <span id="total-weight">0.00</span>
+
+                     
+          </p>
+
+                   
+          <button
+            id="add-criterion-btn"
+            class="flex items-center space-x-2 rounded-xl bg-blue-600 px-6 py-3 text-white shadow-md transition-transform duration-300 hover:scale-105 hover:bg-blue-700"
+          >
+                        <i data-feather="plus" class="h-6 w-6"></i>
+
+                        <span>Tambah Kriteria</span>
+
+                     
+          </button>
+
+                 
+        </div>
+
+             
+      </div>
+
+           
+      <div class="rounded-2xl bg-gray-50 p-6 shadow-lg">
+               
+        <div
+          class="flex items-center space-x-3 text-2xl font-bold text-gray-800"
+        >
+                    <i data-feather="users" class="h-8 w-8 text-blue-600"></i>
+
+                   
+          <h2>Manajemen Kandidat</h2>
+
+                 
+        </div>
+
+               
+        <p class="mt-2 text-gray-600">
+                    Menambah atau Menghapus kandidat yang akan dinilai.        
+        </p>
+
+               
+        <div id="candidate-list" class="mt-4 space-y-4"></div>
+
+               
+        <div class="mt-6 flex justify-end">
+                   
+          <button
+            id="add-candidate-btn"
+            class="flex items-center space-x-2 rounded-xl bg-blue-600 px-6 py-3 text-white shadow-md transition-transform duration-300 hover:scale-105 hover:bg-blue-700"
+          >
+                        <i data-feather="user-plus" class="h-6 w-6"></i>
+
+                        <span>Tambah Kandidat</span>
+
+                     
+          </button>
+
+                 
+        </div>
+
+             
+      </div>
+
+           
+      <div class="rounded-2xl bg-gray-50 p-6 shadow-lg">
+               
+        <div
+          class="flex items-center space-x-3 text-2xl font-bold text-gray-800"
+        >
+                    <i data-feather="edit" class="h-8 w-8 text-blue-600"></i>
+
+                   
+          <h2>Penilaian Kandidat</h2>
+
+                 
+        </div>
+
+               
+        <p class="mt-2 text-gray-600">
+                    Masukkan skor untuk setiap kandidat pada setiap kriteria.  
+               
+        </p>
+
+               
+        <div class="mt-4 overflow-x-auto scroll-container">
+                   
+          <table class="w-full min-w-[600px] border-collapse text-left">
+                       
+            <thead class="sticky top-0 z-10 bg-gray-50">
+                           
+              <tr class="border-b text-sm uppercase text-gray-600">
+                               
+                <th class="px-4 py-3 font-semibold">Kandidat</th>
+
+                             
+              </tr>
+
+                         
+            </thead>
+
+                       
+            <tbody id="scores-table-body"></tbody>
+
+                     
+          </table>
+
+                 
+        </div>
+
+             
+      </div>
+
+           
+      <div class="flex justify-center">
+               
+        <button
+          id="calculate-rank-btn"
+          class="flex items-center space-x-2 rounded-full bg-green-600 px-8 py-4 text-xl font-bold text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:bg-green-700"
+        >
+                    <i data-feather="list" class="h-7 w-7"></i>
+
+                    <span>Hitung Peringkat Kandidat</span>
+
+                 
+        </button>
+
+             
+      </div>
+
+           
+      <div
+        id="results-panel"
+        class="hidden rounded-2xl bg-gray-50 p-6 shadow-lg"
+      >
+               
+        <h2 class="text-2xl font-bold text-gray-800">Hasil & Peringkat</h2>
+
+               
+        <p class="mt-2 text-gray-600">
+                    Berikut adalah peringkat kandidat berdasarkan skor
+          tertinggi.        
+        </p>
+
+               
+        <div id="results-list" class="mt-4 space-y-4"></div>
+
+             
+      </div>
+
+         
+    </div>
+
+       
+    <div
+      id="confirm-modal"
+      class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden"
+    >
+           
+      <div
+        class="w-full max-w-sm rounded-lg bg-white p-6 text-center shadow-xl md:w-auto"
+      >
+               
+        <div class="flex flex-col items-center">
+                   
+          <i
+            data-feather="alert-triangle"
+            class="h-16 w-16 text-yellow-500"
+          ></i>
+
+                   
+          <h3 class="mt-4 text-xl font-bold text-gray-800">Konfirmasi Hapus</h3>
+
+                   
+          <p id="modal-text" class="mt-2 text-gray-600">
+                        Apakah Anda yakin ingin menghapus item ini?          
+          </p>
+
+                 
+        </div>
+
+               
+        <div class="mt-6 flex justify-center space-x-4">
+                   
+          <button
+            id="cancel-btn"
+            class="rounded-lg border border-gray-300 px-6 py-2 text-gray-700 transition hover:bg-gray-100"
+          >
+                        Batal          
+          </button>
+
+                   
+          <button
+            id="confirm-delete-btn"
+            class="rounded-lg bg-red-600 px-6 py-2 text-white transition hover:bg-red-700"
+          >
+                        Hapus          
+          </button>
+
+                 
+        </div>
+
+             
+      </div>
+
+         
+    </div>
+
+       
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        let candidates = ["Agung Pratama", "Budi Santoso", "Citra Dewi"];
+
+        let criteria = [
+          { name: "Pengalaman (Tahun)", type: "benefit" },
+
+          { name: "Visi Strategis", type: "benefit" },
+
+          { name: "Kemampuan Leadership", type: "benefit" },
+
+          { name: "Biaya Gaji (Juta)", type: "cost" },
+        ];
+
+        let weights = [0.3, 0.4, 0.2, 0.1];
+
+        let scores = candidates.map(() => criteria.map(() => 0));
+
+        const elements = {
+          criteriaList: document.getElementById("criteria-list"),
+
+          candidateList: document.getElementById("candidate-list"),
+
+          scoresTableBody: document.getElementById("scores-table-body"),
+
+          scoresTableHeader: document
+
+            .querySelector("#scores-table-body")
+
+            .previousElementSibling.querySelector("tr"),
+
+          totalWeightSpan: document.getElementById("total-weight"),
+
+          resultsPanel: document.getElementById("results-panel"),
+
+          resultsList: document.getElementById("results-list"),
+
+          addCriterionBtn: document.getElementById("add-criterion-btn"),
+
+          addCandidateBtn: document.getElementById("add-candidate-btn"),
+
+          calculateBtn: document.getElementById("calculate-rank-btn"),
+
+          confirmModal: document.getElementById("confirm-modal"),
+
+          modalText: document.getElementById("modal-text"),
+
+          cancelBtn: document.getElementById("cancel-btn"),
+
+          confirmDeleteBtn: document.getElementById("confirm-delete-btn"),
+        };
+
+        let pendingDeletion = null; // Fungsi untuk merender ulang semua komponen
+
+        const renderApp = () => {
+          renderCriteria();
+
+          renderCandidates();
+
+          renderScoresTable();
+
+          updateTotalWeight();
+
+          feather.replace();
+        }; // Render Kriteria
+
+        const renderCriteria = () => {
+          elements.criteriaList.innerHTML = "";
+
+          criteria.forEach((c, index) => {
+            const div = document.createElement("div");
+
+            div.className =
+              "flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4 rounded-xl border border-gray-200 p-4 shadow-sm transition-all duration-300 hover:shadow-md";
+
+            div.innerHTML = `
+
+              <div class="w-full md:w-1/2">
+
+                <input
+
+                  type="text"
+
+                  value="${c.name}"
+
+                  class="w-full rounded-md border border-gray-300 p-2 focus:border-blue-500 focus:outline-none"
+
+                  placeholder="Nama Kriteria"
+
+                  oninput="handleCriterionNameChange(this.value, ${index})"
+
+                />
+
+                <select
+
+                  class="mt-1 w-full rounded-md border border-gray-300 p-2"
+
+                  onchange="handleCriterionTypeChange(this.value, ${index})"
+
+                >
+
+                  <option value="benefit" ${
+              c.type === "benefit" ? "selected" : ""
+            }>Benefit (Makin besar makin baik)</option>
+
+                  <option value="cost" ${
+              c.type === "cost" ? "selected" : ""
+            }>Cost (Makin kecil makin baik)</option>
+
+                </select>
+
+              </div>
+
+              <div class="w-full md:w-1/4">
+
+                <input
+
+                  type="number"
+
+                  value="${weights[index]}"
+
+                  class="w-full rounded-md border border-gray-300 p-2 text-center focus:border-blue-500 focus:outline-none"
+
+                  placeholder="Bobot"
+
+                  min="0"
+
+                  step="0.01"
+
+                  oninput="handleWeightChange(this.value, ${index})"
+
+                />
+
+                <p class="mt-1 text-sm text-gray-500">Contoh: 0.3</p>
+
+              </div>
+
+              <button
+
+                onclick="showConfirmModal('kriteria', ${index})"
+
+                class="rounded-full p-2 text-red-500 transition-colors hover:bg-red-100"
+
+              >
+
+                <i data-feather="trash-2"></i>
+
+              </button>
+
+            `;
+
+            elements.criteriaList.appendChild(div);
+          });
+        }; // Render Kandidat
+
+        const renderCandidates = () => {
+          elements.candidateList.innerHTML = "";
+
+          candidates.forEach((candidate, index) => {
+            const div = document.createElement("div");
+
+            div.className =
+              "flex items-center space-x-4 rounded-xl border border-gray-200 p-4 shadow-sm transition-all duration-300 hover:shadow-md";
+
+            div.innerHTML = `
+
+              <input
+
+                type="text"
+
+                value="${candidate}"
+
+                class="flex-grow rounded-md border border-gray-300 p-2 focus:border-blue-500 focus:outline-none"
+
+                oninput="handleCandidateNameChange(this.value, ${index})"
+
+              />
+
+              <button
+
+                onclick="showConfirmModal('kandidat', ${index})"
+
+                class="rounded-full p-2 text-red-500 transition-colors hover:bg-red-100"
+
+              >
+
+                <i data-feather="trash-2"></i>
+
+              </button>
+
+            `;
+
+            elements.candidateList.appendChild(div);
+          });
+        }; // Render Tabel Skor
+
+        const renderScoresTable = () => {
+          elements.scoresTableHeader.innerHTML = `<th class="px-4 py-3 font-semibold">Kandidat</th>`;
+
+          criteria.forEach((c) => {
+            const th = document.createElement("th");
+
+            th.className = "px-4 py-3 font-semibold";
+
+            th.textContent = c.name;
+
+            elements.scoresTableHeader.appendChild(th);
+          });
+
+          elements.scoresTableBody.innerHTML = "";
+
+          candidates.forEach((candidate, candidateIndex) => {
+            const tr = document.createElement("tr");
+
+            tr.className = "border-b hover:bg-gray-50";
+
+            let rowHtml = `<td class="px-4 py-3 font-medium text-gray-800">${candidate}</td>`;
+
+            criteria.forEach((_, criterionIndex) => {
+              rowHtml += `
+
+                <td class="px-4 py-3">
+
+                  <input
+
+                    type="number"
+
+                    value="${scores[candidateIndex][criterionIndex]}"
+
+                    class="w-full rounded-md border border-gray-300 p-2 text-center focus:border-blue-500 focus:outline-none"
+
+                    min="0"
+
+                    oninput="handleScoreChange(this.value, ${candidateIndex}, ${criterionIndex})"
+
+                  />
+
+                </td>
+
+              `;
+            });
+
+            tr.innerHTML = rowHtml;
+
+            elements.scoresTableBody.appendChild(tr);
+          });
+        }; // Update total bobot
+
+        const updateTotalWeight = () => {
+          const total = weights.reduce((sum, w) => sum + w, 0);
+
+          elements.totalWeightSpan.textContent = total.toFixed(2);
+        }; // Logic Penghapusan
+
+        const deleteCriterion = (index) => {
+          criteria.splice(index, 1);
+
+          weights.splice(index, 1);
+
+          scores.forEach((candidateScores) => candidateScores.splice(index, 1));
+
+          renderApp();
+        };
+
+        const deleteCandidate = (index) => {
+          candidates.splice(index, 1);
+
+          scores.splice(index, 1);
+
+          renderApp();
+        }; // Event Listeners
+
+        elements.addCriterionBtn.addEventListener("click", () => {
+          criteria.push({
+            name: `Kriteria ${criteria.length + 1}`,
+
+            type: "benefit",
+          });
+
+          weights.push(0);
+
+          scores.forEach((candidateScores) => candidateScores.push(0));
+
+          renderApp();
+        });
+
+        elements.addCandidateBtn.addEventListener("click", () => {
+          candidates.push(`Kandidat ${candidates.length + 1}`);
+
+          scores.push(criteria.map(() => 0));
+
+          renderApp();
+        });
+
+        elements.calculateBtn.addEventListener("click", () => {
+          const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+
+          const normalizedWeights = weights.map((w) => w / totalWeight);
+
+          const normalizedScores = scores.map((candidateScores) => {
+            return candidateScores.map((score, criterionIndex) => {
+              const criterionType = criteria[criterionIndex].type;
+
+              const columnScores = scores.map((row) => row[criterionIndex]);
+
+              const maxScore = Math.max(...columnScores);
+
+              const minScore = Math.min(...columnScores);
+
+              if (criterionType === "benefit" && maxScore !== 0) {
+                return score / maxScore;
+              } else if (criterionType === "cost" && minScore !== 0) {
+                return minScore / score;
+              }
+
+              return 0;
+            });
+          });
+
+          const finalScores = normalizedScores.map(
+            (candidateScores, candidateIndex) => {
+              let finalScore = 0;
+
+              candidateScores.forEach((normalizedScore, criterionIndex) => {
+                finalScore +=
+                  normalizedScore * normalizedWeights[criterionIndex];
+              });
+
+              return {
+                name: candidates[candidateIndex],
+
+                score: finalScore,
+              };
+            }
+          );
+
+          const sortedResults = finalScores.sort((a, b) => b.score - a.score);
+
+          elements.resultsList.innerHTML = "";
+
+          sortedResults.forEach((result, index) => {
+            const div = document.createElement("div");
+
+            const rankBgClass =
+              index === 0
+                ? "bg-yellow-100 ring-2 ring-yellow-500"
+                : "bg-gray-50";
+
+            const rankTextClass =
+              index === 0
+                ? "bg-yellow-500 text-white"
+                : "bg-gray-300 text-gray-700";
+
+            div.className = `flex items-center justify-between rounded-xl p-4 shadow-sm ${rankBgClass}`;
+
+            div.innerHTML = `
+
+              <div class="flex items-center space-x-4">
+
+                <span class="flex h-10 w-10 items-center justify-center rounded-full text-xl font-bold ${rankTextClass}">
+
+                  ${index + 1}
+
+                </span>
+
+                <span class="text-lg font-semibold text-gray-800">
+
+                  ${result.name}
+
+                </span>
+
+              </div>
+
+              <div class="flex flex-col items-end">
+
+                <span class="text-lg font-bold text-blue-600">
+
+                  ${(result.score * 100).toFixed(2)}%
+
+                </span>
+
+                <span class="text-sm text-gray-500">Skor Akhir</span>
+
+              </div>
+
+            `;
+
+            elements.resultsList.appendChild(div);
+          });
+
+          elements.resultsPanel.classList.remove("hidden");
+        }); // Modal Confirmation
+
+        window.showConfirmModal = (type, index) => {
+          pendingDeletion = { type, index };
+
+          const name =
+            type === "kriteria" ? criteria[index].name : candidates[index];
+
+          elements.modalText.textContent = `Apakah Anda yakin ingin menghapus ${type} "${name}"?`;
+
+          elements.confirmModal.classList.remove("hidden");
+        };
+
+        elements.cancelBtn.addEventListener("click", () => {
+          elements.confirmModal.classList.add("hidden");
+
+          pendingDeletion = null;
+        });
+
+        elements.confirmDeleteBtn.addEventListener("click", () => {
+          if (pendingDeletion) {
+            if (pendingDeletion.type === "kriteria") {
+              deleteCriterion(pendingDeletion.index);
+            } else {
+              deleteCandidate(pendingDeletion.index);
+            }
+
+            elements.confirmModal.classList.add("hidden");
+
+            pendingDeletion = null;
+          }
+        }); // Global functions (for inline event handlers)
+
+        window.handleCriterionNameChange = (value, index) => {
+          criteria[index].name = value;
+
+          renderScoresTable();
+        };
+
+        window.handleCriterionTypeChange = (value, index) => {
+          criteria[index].type = value;
+        };
+
+        window.handleWeightChange = (value, index) => {
+          weights[index] = parseFloat(value) || 0;
+
+          updateTotalWeight();
+        };
+
+        window.handleCandidateNameChange = (value, index) => {
+          candidates[index] = value;
+
+          renderScoresTable();
+        };
+
+        window.handleScoreChange = (value, candidateIndex, criterionIndex) => {
+          scores[candidateIndex][criterionIndex] = parseFloat(value) || 0;
+        }; // Inisialisasi
+
+        renderApp();
+      });
+    </script>
+
+     
+  </body>
+</html>
